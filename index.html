@@ -1,0 +1,336 @@
+# Generate a "100x legendary" cyberpunk birthday page with heavy visual effects
+import os, zipfile, textwrap
+
+html = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gazal Legendary Birthday</title>
+
+<style>
+
+body{
+margin:0;
+overflow:hidden;
+background:#070012;
+font-family:Arial, Helvetica, sans-serif;
+color:white;
+}
+
+/* cyberpunk gradient glow background */
+body::before{
+content:"";
+position:fixed;
+inset:0;
+background:radial-gradient(circle at 50% 50%, #ff00c8, #8a00ff, #020010);
+opacity:0.35;
+animation:bgMove 12s linear infinite;
+}
+
+@keyframes bgMove{
+0%{transform:scale(1) rotate(0deg)}
+100%{transform:scale(1.3) rotate(360deg)}
+}
+
+/* matrix */
+canvas{
+position:fixed;
+top:0;
+left:0;
+}
+
+/* center */
+#center{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+text-align:center;
+width:90%;
+z-index:10;
+}
+
+/* neon cyberpunk text */
+.neon{
+text-shadow:
+0 0 5px #fff,
+0 0 10px #ff00ff,
+0 0 20px #ff00ff,
+0 0 40px #ff00ff,
+0 0 80px #8a00ff,
+0 0 120px #8a00ff;
+}
+
+.big{font-size:130px;}
+.medium{font-size:90px;}
+
+.fade{opacity:0;transition:opacity 1s;}
+.show{opacity:1;}
+
+.messageTitle{
+font-size:55px;
+margin-bottom:30px;
+}
+
+.messageText{
+font-size:30px;
+max-width:900px;
+margin:auto;
+line-height:1.8;
+}
+
+/* floating hearts */
+.heart{
+position:fixed;
+color:#ff4fd8;
+font-size:22px;
+animation:floatUp linear forwards;
+}
+
+@keyframes floatUp{
+from{transform:translateY(0);opacity:1;}
+to{transform:translateY(-120vh);opacity:0;}
+}
+
+/* stars */
+.star{
+position:fixed;
+width:3px;
+height:3px;
+background:white;
+border-radius:50%;
+animation:twinkle 2s infinite;
+}
+
+@keyframes twinkle{
+0%,100%{opacity:0.2;}
+50%{opacity:1;}
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+<canvas id="fireworks"></canvas>
+
+<div id="center">
+
+<div id="countdown" class="big neon"></div>
+
+<div id="stage" class="medium neon fade"></div>
+
+<div id="final" class="fade neon">
+
+<div class="messageTitle">From Mahmoud To Gazal</div>
+
+<div class="messageText">
+Gazal I Know I didnt Give You A Gift But Its A little Gift From Me To You My little Sister I Love You Ofc Like My Sister And Have A Greet Days And I Want See You successful And dont Forget Me Bye :3
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* STARS */
+for(let i=0;i<150;i++){
+let s=document.createElement("div");
+s.className="star";
+s.style.top=Math.random()*100+"%";
+s.style.left=Math.random()*100+"%";
+s.style.animationDelay=Math.random()*2+"s";
+document.body.appendChild(s);
+}
+
+/* HEARTS */
+setInterval(()=>{
+let h=document.createElement("div");
+h.className="heart";
+h.innerHTML="❤";
+h.style.left=Math.random()*100+"%";
+h.style.bottom="-30px";
+h.style.animationDuration=(4+Math.random()*4)+"s";
+document.body.appendChild(h);
+setTimeout(()=>h.remove(),8000);
+},600);
+
+/* MATRIX G MOVIE STYLE */
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+const letters="GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG";
+const fontSize=18;
+const columns=canvas.width/fontSize;
+const drops=[];
+
+for(let i=0;i<columns;i++) drops[i]=1;
+
+function matrix(){
+
+ctx.fillStyle="rgba(0,0,0,0.15)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="#00fff7";
+ctx.font=fontSize+"px monospace";
+
+for(let i=0;i<drops.length;i++){
+
+let text=letters[Math.floor(Math.random()*letters.length)];
+ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+
+if(drops[i]*fontSize>canvas.height && Math.random()>0.975)
+drops[i]=0;
+
+drops[i]++;
+
+}
+
+}
+
+setInterval(matrix,35);
+
+/* FIREWORKS FULL SCREEN */
+
+const fw=document.getElementById("fireworks");
+const fx=fw.getContext("2d");
+
+fw.width=window.innerWidth;
+fw.height=window.innerHeight;
+
+let particles=[];
+
+function firework(){
+
+let x=Math.random()*fw.width;
+let y=Math.random()*fw.height/2;
+
+for(let i=0;i<80;i++){
+
+particles.push({
+x:x,
+y:y,
+vx:(Math.random()-0.5)*8,
+vy:(Math.random()-0.5)*8,
+life:80
+});
+
+}
+
+}
+
+setInterval(firework,900);
+
+function drawFireworks(){
+
+fx.clearRect(0,0,fw.width,fw.height);
+
+particles.forEach((p,index)=>{
+
+p.x+=p.vx;
+p.y+=p.vy;
+p.life--;
+
+fx.fillStyle="#ffffff";
+fx.fillRect(p.x,p.y,3,3);
+
+if(p.life<=0) particles.splice(index,1);
+
+});
+
+requestAnimationFrame(drawFireworks);
+
+}
+
+drawFireworks();
+
+/* SEQUENCE */
+
+const countdown=document.getElementById("countdown");
+const stage=document.getElementById("stage");
+const final=document.getElementById("final");
+
+let nums=["3","2","1"];
+let i=0;
+
+function startCountdown(){
+
+countdown.innerText=nums[i];
+
+setTimeout(()=>{
+
+i++;
+
+if(i<nums.length){
+startCountdown();
+}else{
+countdown.innerText="";
+showWords();
+}
+
+},1000);
+
+}
+
+function showWords(){
+
+stage.classList.add("show");
+
+let words=["Happy","Birthday","To","Gazal"];
+let w=0;
+
+function nextWord(){
+
+stage.innerText=words[w];
+
+setTimeout(()=>{
+
+w++;
+
+if(w<words.length){
+nextWord();
+}else{
+
+stage.classList.remove("show");
+
+setTimeout(()=>{
+stage.innerText="";
+final.classList.add("show");
+},1000);
+
+}
+
+},1000);
+
+}
+
+nextWord();
+
+}
+
+startCountdown();
+
+</script>
+
+</body>
+</html>
+"""
+
+base="/mnt/data/gazal_100x_legendary"
+os.makedirs(base, exist_ok=True)
+
+html_path=os.path.join(base,"index.html")
+with open(html_path,"w",encoding="utf-8") as f:
+    f.write(textwrap.dedent(html))
+
+zip_path="/mnt/data/gazal_100x_legendary_birthday.zip"
+with zipfile.ZipFile(zip_path,"w",zipfile.ZIP_DEFLATED) as z:
+    z.write(html_path, arcname="index.html")
+
+zip_path
